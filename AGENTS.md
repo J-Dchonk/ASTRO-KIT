@@ -33,6 +33,7 @@ Astro website on Cloudflare Workers, with Neon Postgres through Drizzle, Better 
 Run from the repository root.
 
 ```bash
+pnpm kit:init <name>                 # new project only: rename, drop demo and /docs (lists changes; add --yes to apply)
 pnpm run setup                       # install and build @repo/data-ops
 pnpm dev                             # start the app on localhost:3000
 pnpm run build:data-ops              # rebuild the data layer after changing it
@@ -52,7 +53,7 @@ Migrations are applied by the user (`pnpm --filter @repo/data-ops run drizzle:mi
 - Every server function and Action checks the session, then that the user owns the resource it touches.
 - Pages, layouts and composition are `.astro`; hydrate React only for browser interaction. Marketing pages stay pre-rendered; opt a route into on-demand rendering when it needs sessions, cookies or server-only work.
 - Every form revalidates its input on the server, checks the origin, is rate limited, and logs no personal data.
-- `apps/website/src/demo/` holds the kit's teaching demos. Only demo pages import it; feature code stays independent of it. Keep it in the kit.
+- `apps/website/src/demo/` and the `/docs` pages are kit teaching material: they stay in the kit, and `pnpm kit:init <name>` removes them from a new project. Feature code never imports `src/demo/`.
 - Build with the libraries already installed. Add a state manager or a data-grid library only when a feature needs one; for data tables, add TanStack Table.
 - Ask before running migrations, deploying, or editing an existing `.env` file; preserve `.env` files byte-for-byte.
 
