@@ -75,7 +75,7 @@ CLOUDFLARE_D1_TOKEN="<Create in Cloudflare Dashboard>"
 
 Drizzle Kit helps you manage your database schema and generate TypeScript types automatically. In the `data-ops` package within your monorepo, you'll configure Drizzle Kit to connect to your database and pull existing schemas into your project.
 
-After configuring Drizzle Kit, you can run `pnpm run drizzle:pull` to pull in existing database schemas from your database to the project. The generated schemas will be available in `src/drizzle/schema.ts`, which you can then use to create type-safe queries throughout your application.
+After configuring Drizzle Kit, you can run `pnpm --filter @repo/data-ops run drizzle:pull` to pull in existing database schemas from your database to the project. The generated schemas will be available in `src/drizzle/schema.ts`, which you can then use to create type-safe queries throughout your application.
 
 ### PostgreSQL Drizzle Configuration
 

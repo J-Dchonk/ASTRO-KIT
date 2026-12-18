@@ -75,4 +75,4 @@ pnpm run deploy:website
 pnpm run deploy:data-service
 ```
 
-See [AGENTS.md](AGENTS.md) for engineering conventions and [`.agents/project-setup-guide.md`](.agents/project-setup-guide.md) for provider setup.
+See [AGENTS.md](AGENTS.md) for engineering conventions and [`.agents/skills/project-setup-guide/SKILL.md`](.agents/skills/project-setup-guide/SKILL.md) for provider setup.

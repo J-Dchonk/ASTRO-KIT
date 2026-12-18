@@ -1,4 +1,4 @@
-# Acadelead Astro website
+# Website
 
 `jd-astro-site` is the customer-facing Astro website. It runs on Cloudflare
 Workers and uses the shared `@repo/data-ops` package for Drizzle and Better Auth.
