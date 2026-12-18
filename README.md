@@ -16,6 +16,18 @@ The default database path is Neon PostgreSQL through Drizzle's `neon-http` drive
 
 Node.js only runs the tooling (build, dev, tests). Deployed code runs on Cloudflare's `workerd` runtime.
 
+## Start a new project
+
+Copy the kit into a new repository, then rename it and remove the kit's demo and `/docs` pages:
+
+```bash
+pnpm install
+pnpm kit:init my-project          # lists the changes
+pnpm kit:init my-project --yes    # applies them, then rebuilds
+```
+
+The tutorials move to `docs/guides/`; sign-in, billing and the database stay. Run it once, in the new repository only.
+
 ## Setup
 
 ```bash
