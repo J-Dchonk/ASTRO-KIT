@@ -15,7 +15,7 @@ const db = drizzle(client);
 
 beforeAll(async () => {
   await migrate(db, { migrationsFolder: "./src/drizzle" });
-});
+}, 30_000); // PGlite start and migrations can take ~10 s
 
 const auth = createBetterAuth({
   database: drizzleAdapter(db, { provider: "pg", schema: authSchema }),
