@@ -78,16 +78,16 @@ const templateFeatures = [
     highlight: true
   },
   {
-    image: "/polar.png",
-    title: "Paiements Polar",
-    description: "Gestion moderne des abonnements et des paiements avec une API pensée pour les développeurs.",
+    image: "/payments.svg",
+    title: "Paiements Stripe",
+    description: "Abonnements Stripe intégrés à Better Auth : Checkout, portail client et webhooks signés.",
     badge: "Paiements",
     highlight: true
   },
   {
     image: "/pnpm.webp",
     title: "Architecture monorepo",
-    description: "Espaces de travail pnpm structurés entre applications, service de données et package partagé.",
+    description: "Espaces de travail pnpm structurés entre le site et le package de données partagé.",
     badge: "Architecture",
     highlight: true
   }

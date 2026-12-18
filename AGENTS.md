@@ -8,7 +8,7 @@ Use `staging` as the integration branch. Start feature branches from the latest 
 
 This is a pnpm monorepo with two intentional boundaries:
 
-- `apps/website`: `jd-astro-site`, the Astro website. It owns marketing pages, React islands, Astro Actions, site endpoints, authentication-facing UI, and the Polar checkout experience.
+- `apps/website`: `jd-astro-site`, the Astro website. It owns marketing pages, React islands, Astro Actions, site endpoints, authentication-facing UI, and the billing screens.
 - `packages/data-ops`: `@repo/data-ops`, the reusable data layer. It owns Drizzle schemas, database clients, Better Auth setup, shared queries, and shared Zod schemas.
 
 New pages belong in `apps/website/src/pages`; use `.astro` for pages, layouts, and composition. Hydrate React only for browser interaction or client state. Use Astro Actions for site-initiated mutations and Astro endpoints for auth, callbacks, and site-owned HTTP handlers. Marketing pages stay pre-rendered by default; opt individual routes into on-demand rendering when they need sessions, cookies, or server-only work.
@@ -18,6 +18,10 @@ Keep `packages/data-ops` framework-agnostic. It must not import `astro:*`, React
 Demo and example files are intentional teaching/reference material in the template. Do not remove them unless explicitly requested.
 
 Downstream applications created from this template may remove demo UI and examples once equivalent production implementations exist.
+
+## Billing
+
+Stripe through its official integration: the Better Auth Stripe plugin, configured in `packages/data-ops/src/auth/setup.ts`. Never write a custom Stripe webhook or store card data. Access is granted from the subscription stored by the signed webhook, never from a Checkout redirect. Plans are linked to Stripe prices by lookup key in `packages/data-ops/src/billing/plans.ts`. See `apps/website/public/docs/stripe.md`.
 
 ## Commands
 

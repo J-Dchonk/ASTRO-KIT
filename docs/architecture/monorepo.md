@@ -16,7 +16,7 @@ There is no separate Worker by default. When a project needs queues, Durable Obj
 
 ## Rendering and request flow
 
-Astro pre-renders marketing and documentation pages. Routes under `/app`, Better Auth endpoints, and Polar endpoints opt into on-demand rendering. Browser mutations cross Astro Actions, which validate input and authorize the request before calling server helpers. Webhooks and small APIs are Astro `APIRoute` handlers. Queues, workflows, and background jobs go in a separate Worker (`apps/worker`, created when needed).
+Astro pre-renders marketing and documentation pages. Routes under `/app`, Better Auth endpoints (Stripe webhook included), and billing endpoints opt into on-demand rendering. Browser mutations cross Astro Actions, which validate input and authorize the request before calling server helpers. Webhooks and small APIs are Astro `APIRoute` handlers. Queues, workflows, and background jobs go in a separate Worker (`apps/worker`, created when needed).
 
 ## Default database path
 

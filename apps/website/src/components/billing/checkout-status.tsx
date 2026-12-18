@@ -1,57 +1,36 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import { actions } from "astro:actions";
 import { AlertCircle, CheckCircle2, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { resolveCheckoutState, type CheckoutState } from "./checkout-state";
+import { checkoutStateFrom, type CheckoutState } from "./checkout-state";
 
-export function CheckoutStatus({
-  checkoutId,
-  initialStatus = "processing",
-  initialPaymentConfirmed = false,
-}: {
-  checkoutId: string;
-  initialStatus?: CheckoutState;
-  initialPaymentConfirmed?: boolean;
-}) {
+// Stripe sends the customer here after Checkout. Access is confirmed only once
+// the webhook has stored the subscription, so this island polls for it.
+export function CheckoutStatus({ initialStatus }: { initialStatus: CheckoutState }) {
   const [status, setStatus] = useState<CheckoutState>(initialStatus);
-  const paymentConfirmed = useRef(initialPaymentConfirmed);
 
   useEffect(() => {
     if (status !== "processing") return;
     let active = true;
-    let timeout: ReturnType<typeof setTimeout> | undefined;
-
-    const poll = async () => {
-      const result = await resolveCheckoutState(
-        checkoutId,
-        paymentConfirmed.current,
-        {
-          validatePayment: (id) => actions.validPayment({ checkoutId: id }),
-          collectSubscription: () => actions.collectSubscription(),
-        },
-      );
-      if (!active) return;
-      paymentConfirmed.current = result.paymentConfirmed;
-      if (result.status === "processing") timeout = setTimeout(poll, 2000);
-      else setStatus(result.status);
-    };
-
-    void poll();
+    const timeout = setTimeout(async () => {
+      const result = await actions.getSubscription().catch(() => ({ error: { message: "Network error" } }));
+      if (active) setStatus(checkoutStateFrom(result));
+    }, 2000);
     return () => {
       active = false;
-      if (timeout) clearTimeout(timeout);
+      clearTimeout(timeout);
     };
-  }, [checkoutId, status]);
+  }, [status]);
 
   const message = {
     processing: {
       title: "Traitement de votre paiement",
-      description: "Nous vérifions les détails du paiement. Cela peut prendre quelques instants…",
+      description: "Nous attendons la confirmation de Stripe. Cela peut prendre quelques instants…",
     },
     success: { title: "Paiement confirmé !", description: "Votre abonnement a bien été activé." },
     error: {
       title: "Erreur de traitement du paiement",
-      description: "Le paiement n’a pas pu être traité. Veuillez contacter l’assistance.",
+      description: "Le paiement n’a pas pu être confirmé. Veuillez contacter l’assistance.",
     },
   }[status];
 
@@ -70,11 +49,10 @@ export function CheckoutStatus({
         {status === "success" && <Button asChild size="lg" className="px-8 py-3"><a href="/app">Continuer vers le tableau de bord</a></Button>}
         {status === "error" && (
           <div className="flex flex-col sm:flex-row gap-3 justify-center">
-            <Button onClick={() => window.location.reload()} variant="outline" size="lg">Réessayer</Button>
-            <Button asChild size="lg"><a href="/app/polar/subscriptions">Retour aux offres</a></Button>
+            <Button onClick={() => setStatus("processing")} variant="outline" size="lg">Réessayer</Button>
+            <Button asChild size="lg"><a href="/app/billing">Retour aux offres</a></Button>
           </div>
         )}
-        <div className="pt-8"><p className="text-sm text-muted-foreground">Identifiant de transaction :{" "}<span className="font-mono text-foreground">{checkoutId.slice(-8)}</span></p></div>
       </div>
     </div>
   );

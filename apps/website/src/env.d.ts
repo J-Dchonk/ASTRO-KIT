@@ -5,8 +5,8 @@ export {};
 declare global {
   namespace Cloudflare {
     interface Env {
-      POLAR_SECRET: string;
-      POLAR_SERVER?: "sandbox" | "production";
+      STRIPE_SECRET_KEY: string;
+      STRIPE_WEBHOOK_SECRET: string;
     }
   }
 }

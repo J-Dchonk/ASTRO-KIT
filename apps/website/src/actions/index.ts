@@ -1,13 +1,6 @@
-import {
-  collectSubscription,
-  createPaymentLink,
-  getProducts,
-  validPayment,
-} from "./payments";
+import { getSubscription, startCheckout } from "./billing";
 
 export const server = {
-  getProducts,
-  createPaymentLink,
-  validPayment,
-  collectSubscription,
+  getSubscription,
+  startCheckout,
 };
