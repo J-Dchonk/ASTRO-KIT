@@ -5,7 +5,6 @@ A reusable pnpm monorepo starter for multi-page marketing sites and landing page
 ## Architecture
 
 - `apps/website` (`jd-astro-site`): Astro pages, React islands, Actions, authentication-facing logic, and user-triggered transactions.
-- `apps/data-service` (`jd-data-service`): Cloudflare Worker APIs and the home for background, queue, Durable Object, Workflow, and long-running workloads.
 - `packages/data-ops` (`@repo/data-ops`): shared Drizzle schemas, Neon database access, Better Auth setup, queries, and Zod schemas.
 
 The default database path is Neon PostgreSQL through Drizzle's `neon-http` driver. Alternative relational provider examples remain intentional reference material.
@@ -16,6 +15,18 @@ The default database path is Neon PostgreSQL through Drizzle's `neon-http` drive
 - pnpm through Corepack (`corepack enable`), which uses the version pinned in `packageManager`.
 
 Node.js only runs the tooling (build, dev, tests). Deployed code runs on Cloudflare's `workerd` runtime.
+
+## Start a new project
+
+Copy the kit into a new repository, then rename it and remove the kit's demo and `/docs` pages:
+
+```bash
+pnpm install
+pnpm kit:init my-project          # lists the changes
+pnpm kit:init my-project --yes    # applies them, then rebuilds
+```
+
+The tutorials move to `docs/guides/`; sign-in, billing and the database stay. Run it once, in the new repository only.
 
 ## Setup
 
@@ -36,11 +47,6 @@ pnpm dev
 ### Website
 ```bash
 pnpm run dev:website
-```
-
-### Data Service
-```bash
-pnpm run dev:data-service
 ```
 
 ## Validation
@@ -70,9 +76,4 @@ Review generated schema and SQL artifacts. Apply database migrations manually.
 pnpm run deploy:website
 ```
 
-### Data Service
-```bash
-pnpm run deploy:data-service
-```
-
-See [AGENTS.md](AGENTS.md) for engineering conventions and [`.agents/project-setup-guide.md`](.agents/project-setup-guide.md) for provider setup.
+See [AGENTS.md](AGENTS.md) for engineering conventions and [`.agents/skills/project-setup-guide/SKILL.md`](.agents/skills/project-setup-guide/SKILL.md) for provider setup.

@@ -75,7 +75,7 @@ CLOUDFLARE_D1_TOKEN="<Create in Cloudflare Dashboard>"
 
 Drizzle Kit helps you manage your database schema and generate TypeScript types automatically. In the `data-ops` package within your monorepo, you'll configure Drizzle Kit to connect to your database and pull existing schemas into your project.
 
-After configuring Drizzle Kit, you can run `pnpm run drizzle:pull` to pull in existing database schemas from your database to the project. The generated schemas will be available in `src/drizzle/schema.ts`, which you can then use to create type-safe queries throughout your application.
+After configuring Drizzle Kit, you can run `pnpm --filter @repo/data-ops run drizzle:pull` to pull in existing database schemas from your database to the project. The generated schemas will be available in `src/drizzle/schema.ts`, which you can then use to create type-safe queries throughout your application.
 
 ### PostgreSQL Drizzle Configuration
 
@@ -137,7 +137,7 @@ export default config satisfies Config;
 
 ## Step 4: Database runtime client
 
-The active starter path is Neon → PostgreSQL → Drizzle ORM → `drizzle-orm/neon-http`. The data layer exposes an explicit factory so Astro requests and the Hono worker can create their own database without global initialization order:
+The active starter path is Neon → PostgreSQL → Drizzle ORM → `drizzle-orm/neon-http`. The data layer exposes an explicit factory so each Astro request, and any future Worker, can create its own database without global initialization order:
 
 ```ts
 // packages/data-ops/src/database/setup.ts
@@ -191,64 +191,34 @@ This approach promotes code reuse, maintains consistency across your application
 
 ## Step 1: Create Your Database Queries (Optional)
 
-Database queries are organized in the `packages/data-ops/src/queries/` directory. Each file typically groups related queries together (e.g., user operations, subscription management, etc.).
+Database queries are organized in the `packages/data-ops/src/queries/` directory. Each file groups related queries (for example, one file per feature).
 
-All queries use the `getDb()` function to access the database instance, ensuring consistent connection management across your serverless functions.
+Each query receives the database instance as its first argument. The website creates one per request with `createRequestDatabase()`, so the package never reads Cloudflare bindings itself. The example below assumes a `projects` table declared in `packages/data-ops/src/drizzle/schema.ts`.
 
 ```typescript
-// packages/data-ops/src/queries/polar.ts
-import { getDb } from "@/database/setup";
-import { subscriptions } from "@/drizzle/schema";
-import { eq } from "drizzle-orm";
+// packages/data-ops/src/queries/projects.ts
+import type { Database } from "@/database/setup";
+import { projects } from "@/drizzle/schema";
+import { desc, eq } from "drizzle-orm";
 
-export async function updateSubscription(data: {
-  userId: string;
-  status: string;
-  subscriptionId: string;
-  currentPeriodStart?: string;
-  currentPeriodEnd?: string;
-  cancelAtPeriodEnd: boolean;
-  startedAt?: string;
-  productId: string;
-}) {
-  const db = getDb();
-  await db
-    .insert(subscriptions)
-    .values({
-      userId: data.userId,
-      status: data.status,
-      subscriptionId: data.subscriptionId,
-      currentPeriodStart: data.currentPeriodStart,
-      currentPeriodEnd: data.currentPeriodEnd,
-      cancelAtPeriodEnd: data.cancelAtPeriodEnd,
-      startedAt: data.startedAt,
-      productId: data.productId,
-    })
-    .onConflictDoUpdate({
-      target: [subscriptions.userId],
-      set: {
-        status: data.status,
-        subscriptionId: data.subscriptionId,
-        currentPeriodStart: data.currentPeriodStart,
-        currentPeriodEnd: data.currentPeriodEnd,
-        cancelAtPeriodEnd: data.cancelAtPeriodEnd,
-        startedAt: data.startedAt,
-        productId: data.productId,
-      },
-    });
+export async function createProject(db: Database, data: { userId: string; name: string }) {
+  const [project] = await db
+    .insert(projects)
+    .values({ userId: data.userId, name: data.name })
+    .returning();
+  return project;
 }
 
-export async function getSubscription(userId: string) {
-  const db = getDb();
-  const subscription = await db
+export async function listProjects(db: Database, userId: string) {
+  return db
     .select()
-    .from(subscriptions)
-    .where(eq(subscriptions.userId, userId));
-  return subscription;
+    .from(projects)
+    .where(eq(projects.userId, userId))
+    .orderBy(desc(projects.createdAt));
 }
 ```
 
-> **Best Practice:** Use descriptive function names and include proper TypeScript types for all parameters and return values. This makes your queries self-documenting and easier to use.
+> **Best Practice:** Use descriptive function names and include proper TypeScript types for all parameters and return values. Always scope queries by the signed-in user's ID that the server read from the session, never by an ID sent from the browser.
 
 ## Step 2: Export Queries in Package Configuration
 
@@ -272,7 +242,7 @@ The data-ops package is already configured to export all queries under the `./qu
 }
 ```
 
-> **Important:** After creating or modifying queries, run `pnpm run build` in the data-ops package to compile the TypeScript and make the queries available to other applications.
+> **Important:** After creating or modifying queries, run `pnpm run build:data-ops` from the repository root to compile the package and make the queries available to the website.
 
 ## Step 3: Install the Data-Ops Package
 
@@ -290,39 +260,42 @@ Your applications need to include the data-ops package as a dependency to use th
 
 The `workspace:^` syntax tells pnpm to use the local workspace version of the package, ensuring you're always using the latest queries from your data-ops package.
 
+## Step 4: Use queries in Astro
 
-## Step 4: Use queries in Astro and Hono
-
-Import shared queries from `@repo/data-ops` into server-only website modules, Astro Actions, API routes, or the Hono data service. Do not import Astro from `packages/data-ops`.
+Import shared queries from `@repo/data-ops` into server-only website modules, Astro Actions or API routes. Do not import Astro from `packages/data-ops`.
 
 ```ts
-// apps/website/src/server/example.ts
-import { getUserById } from "@repo/data-ops/database/queries";
+// apps/website/src/server/projects.ts
+import { listProjects } from "@repo/data-ops/queries/projects";
+import { requireSession } from "@/server/auth";
 import { createRequestDatabase } from "@/server/database";
 
-export async function loadUser(userId: string) {
-  return getUserById(createRequestDatabase(), userId);
+export async function loadProjects(request: Request) {
+  const session = await requireSession(request);
+  return listProjects(createRequestDatabase(), session.user.id);
 }
 ```
 
 Expose browser-triggered mutations through a validated Astro Action:
 
 ```ts
-// apps/website/src/actions/example.ts
+// apps/website/src/actions/projects.ts
 import { defineAction } from "astro:actions";
 import { z } from "astro/zod";
+import { createProject } from "@repo/data-ops/queries/projects";
 import { requireSession } from "@/server/auth";
+import { createRequestDatabase } from "@/server/database";
 
-export const updateProfile = defineAction({
-  input: z.object({ displayName: z.string().min(1) }),
+export const addProject = defineAction({
+  input: z.object({ name: z.string().trim().min(1).max(100) }),
   handler: async (input, context) => {
     const session = await requireSession(context.request);
-    return updateUser(createRequestDatabase(), session.user.id, input);
+    return createProject(createRequestDatabase(), { userId: session.user.id, name: input.name });
   },
 });
 ```
 
-For webhooks or REST APIs, export an Astro `APIRoute` handler and validate its payload before calling shared queries. Long-running, asynchronous, queue, Workflow, or Durable Object work belongs in `apps/data-service`, not in the website.
+For REST APIs, export an Astro `APIRoute` handler and validate its payload before calling shared queries. Stripe webhooks are handled by the Better Auth Stripe plugin at `/api/auth/stripe/webhook`; do not write a second one (see the [Stripe guide](/docs/stripe)). Long-running, asynchronous, queue, Workflow, or Durable Object work belongs in a separate Worker (`apps/worker`, created when needed), not in the website.
 
 ## Benefits of Centralized Queries
 

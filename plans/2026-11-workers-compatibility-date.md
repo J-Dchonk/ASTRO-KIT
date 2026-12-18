@@ -31,7 +31,7 @@ Source: [compatibility flags](https://developers.cloudflare.com/workers/configur
 - `remove_nodejs_compat_eol` (2025-09-01)
 
 **Both Workers** (after 2025-09-02):
-- `enable_nodejs_process_v2`, `enable_nodejs_fs_module`, `enable_nodejs_os_module` (2025-09-15): libraries that feature-detect Node (better-auth, posthog-node, Polar SDK, Vite output) may take different code paths.
+- `enable_nodejs_process_v2`, `enable_nodejs_fs_module`, `enable_nodejs_os_module` (2025-09-15): libraries that feature-detect Node (better-auth, posthog-node, Stripe SDK, Vite output) may take different code paths.
 - `require_returns_default_export` (2026-01-22): CommonJS `require()` semantics.
 - `enable_nodejs_global_timers` (2026-02-10): `setTimeout` returns a Node `Timeout` object.
 - `encoder_stream_spec_compliant_backpressure`, `writable_stream_spec_compliant_writer` (2026-03-24): React/Astro streaming SSR.
@@ -46,7 +46,7 @@ Source: [compatibility flags](https://developers.cloudflare.com/workers/configur
 4. Local runtime check with `pnpm --filter jd-astro-site serve` (production build on workerd):
    - pages `/`, `/docs`, `/app`;
    - Google sign-in and sign-out (Better Auth);
-   - Polar sandbox pricing, checkout and portal;
+   - Stripe test-mode pricing, checkout, webhook and portal;
    - PostHog events;
    - Neon queries;
    - streaming SSR output.

@@ -3,12 +3,12 @@ import DocsLayout from "@/layouts/DocsLayout.astro";
 import { MarkdownDocument } from "@/components/docs/markdown-document";
 import authentication from "../../../public/docs/authentication.md?raw";
 import database from "../../../public/docs/database.md?raw";
-import polar from "../../../public/docs/polar.md?raw";
+import stripe from "../../../public/docs/stripe.md?raw";
 
-const documents = { authentication, database, polar } as const;
+const documents = { authentication, database, stripe } as const;
 
 export function getStaticPaths() {
-  return ["authentication", "database", "polar"].map((name) => ({ params: { name } }));
+  return ["authentication", "database", "stripe"].map((name) => ({ params: { name } }));
 }
 
 const name = Astro.params.name!;

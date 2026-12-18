@@ -22,6 +22,17 @@ export function createRequestAuth(request: Request) {
         clientSecret: env.GOOGLE_CLIENT_SECRET,
       },
     },
+    stripe: {
+      secretKey: env.STRIPE_SECRET_KEY,
+      webhookSecret: env.STRIPE_WEBHOOK_SECRET,
+      onSubscriptionComplete: async ({ userId, plan, stripeSubscriptionId }) => {
+        await createPostHogClient().captureImmediate({
+          distinctId: userId,
+          event: "checkout_succeeded",
+          properties: { plan, subscription_id: stripeSubscriptionId },
+        });
+      },
+    },
     adapter: {
       drizzleDb: createRequestDatabase(),
       provider: "pg",

@@ -51,17 +51,17 @@ const gettingStartedSteps = [
     ],
   },
   {
-    name: "polar",
+    name: "stripe",
     title: "Intégration des paiements",
-    ctaLabel: "Configurer Polar",
+    ctaLabel: "Configurer Stripe",
     description:
-      "Intégrez Polar pour gérer les abonnements et les paiements.",
+      "Abonnements Stripe avec le plugin officiel de Better Auth.",
     icon: CreditCardIcon,
-    image: "/polar.png",
+    image: "/payments.svg",
     badgeVariant: "outline" as const,
     features: [
       "Gestion des abonnements",
-      "API Polar",
+      "Webhooks signés",
       "Pensé pour les développeurs",
       "Intégration API",
     ],
