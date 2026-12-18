@@ -322,7 +322,7 @@ export const updateProfile = defineAction({
 });
 ```
 
-For webhooks or REST APIs, export an Astro `APIRoute` handler and validate its payload before calling shared queries. Long-running, asynchronous, queue, Workflow, or Durable Object work belongs in `apps/data-service`, not in the website.
+For webhooks or REST APIs, export an Astro `APIRoute` handler and validate its payload before calling shared queries. Long-running, asynchronous, queue, Workflow, or Durable Object work belongs in a separate Worker (`apps/worker`, created when needed), not in the website.
 
 ## Benefits of Centralized Queries
 

@@ -6,10 +6,9 @@ Use `staging` as the integration branch. Start feature branches from the latest 
 
 ## Repository Architecture
 
-This is a pnpm monorepo with three intentional boundaries:
+This is a pnpm monorepo with two intentional boundaries:
 
 - `apps/website`: `jd-astro-site`, the Astro website. It owns marketing pages, React islands, Astro Actions, site endpoints, authentication-facing UI, and the Polar checkout experience.
-- `apps/data-service`: `jd-data-service`, a separate Hono Cloudflare Worker for independent APIs, shared webhooks, background processing, future queues, Durable Objects, Workflows, WhatsApp, AI agents, and long-running or asynchronous workloads.
 - `packages/data-ops`: `@repo/data-ops`, the reusable data layer. It owns Drizzle schemas, database clients, Better Auth setup, shared queries, and shared Zod schemas.
 
 New pages belong in `apps/website/src/pages`; use `.astro` for pages, layouts, and composition. Hydrate React only for browser interaction or client state. Use Astro Actions for site-initiated mutations and Astro endpoints for auth, callbacks, and site-owned HTTP handlers. Marketing pages stay pre-rendered by default; opt individual routes into on-demand rendering when they need sessions, cookies, or server-only work.
@@ -29,8 +28,6 @@ pnpm run setup
 pnpm run build:data-ops
 pnpm run dev:website
 pnpm run deploy:website
-pnpm run dev:data-service
-pnpm run deploy:data-service
 
 pnpm dev
 pnpm build

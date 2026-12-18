@@ -5,7 +5,6 @@ A reusable pnpm monorepo starter for multi-page marketing sites and landing page
 ## Architecture
 
 - `apps/website` (`jd-astro-site`): Astro pages, React islands, Actions, authentication-facing logic, and user-triggered transactions.
-- `apps/data-service` (`jd-data-service`): Cloudflare Worker APIs and the home for background, queue, Durable Object, Workflow, and long-running workloads.
 - `packages/data-ops` (`@repo/data-ops`): shared Drizzle schemas, Neon database access, Better Auth setup, queries, and Zod schemas.
 
 The default database path is Neon PostgreSQL through Drizzle's `neon-http` driver. Alternative relational provider examples remain intentional reference material.
@@ -38,11 +37,6 @@ pnpm dev
 pnpm run dev:website
 ```
 
-### Data Service
-```bash
-pnpm run dev:data-service
-```
-
 ## Validation
 
 ```bash
@@ -68,11 +62,6 @@ Review generated schema and SQL artifacts. Apply database migrations manually.
 ### Website (Cloudflare)
 ```bash
 pnpm run deploy:website
-```
-
-### Data Service
-```bash
-pnpm run deploy:data-service
 ```
 
 See [AGENTS.md](AGENTS.md) for engineering conventions and [`.agents/skills/project-setup-guide/SKILL.md`](.agents/skills/project-setup-guide/SKILL.md) for provider setup.
