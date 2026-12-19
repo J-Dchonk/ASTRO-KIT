@@ -15,6 +15,13 @@
       "when": 1778003515682,
       "tag": "0001_rainy_crusher_hogan",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797631780116,
+      "tag": "0002_fair_iron_patriot",
+      "breakpoints": true
     }
   ]
 }

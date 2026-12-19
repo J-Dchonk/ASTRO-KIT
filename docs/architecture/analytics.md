@@ -7,10 +7,10 @@ and flushes immediately, which is appropriate for Cloudflare Workers.
 Instrumented events:
 
 - PostHog `identify` calls for authenticated server operations
-- `checkout_initiated` when a Polar checkout is created
+- `checkout_initiated` when a Stripe Checkout session is created
 - `checkout_succeeded` after a successful checkout is validated
 - `subscription_collected` when an active subscription is retrieved
-- `customer_portal_opened` when a customer opens the Polar portal
+- `customer_portal_opened` when a customer opens the Stripe Billing Portal
 
 Exceptions in payment and portal flows are also reported. Production requires
 the `POSTHOG_API_KEY` and `POSTHOG_HOST` Cloudflare secrets to be configured

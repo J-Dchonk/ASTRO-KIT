@@ -3,18 +3,17 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "astro dev --port 3000",
+    "dev": "cf dev",
     "build": "astro build",
-    "typecheck": "astro check && tsc --noEmit",
+    "typecheck": "cf workers types && astro check && tsc --noEmit",
     "test": "vitest run",
-    "deploy": "pnpm run build && wrangler deploy",
+    "deploy": "cf deploy",
     "serve": "astro preview --port 3000",
-    "cf-typegen": "wrangler types --env-interface Env"
+    "types": "cf workers types"
   },
   "dependencies": {
-    "@polar-sh/sdk": "0.49.0",
-    "@astrojs/cloudflare": "14.4.7",
-    "@astrojs/react": "7.1.7",
+    "@astrojs/cloudflare": "15.0.0",
+    "@astrojs/react": "7.1.10",
     "@radix-ui/react-avatar": "^1.1.10",
     "@radix-ui/react-collapsible": "^1.1.12",
     "@radix-ui/react-dialog": "^1.1.15",
@@ -23,8 +22,8 @@
     "@radix-ui/react-slot": "^1.2.3",
     "@repo/data-ops": "workspace:^",
     "@tailwindcss/vite": "4.3.5",
-    "astro": "7.4.10",
-    "better-auth": "1.7.20",
+    "astro": "7.5.2",
+    "better-auth": "1.7.30",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
     "highlight.js": "^11.11.1",
@@ -44,9 +43,11 @@
   },
   "devDependencies": {
     "@astrojs/check": "0.9.12",
+    "@cloudflare/vite-plugin": "2.2.0",
     "@types/node": "^22.18.12",
     "@types/react": "^19.2.2",
     "@types/react-dom": "^19.2.2",
+    "cf": "1.1.0",
     "typescript": "6.0.3",
     "vitest": "^4.1.12",
     "wrangler": "4.160.0"

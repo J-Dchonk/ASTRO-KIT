@@ -256,7 +256,7 @@ pnpm run generate-drizzle-sql-output
 
 Inspect the generated `.sql` file under `packages/data-ops/src/drizzle/`.
 
-Confirm that it contains the expected Better Auth table creation statements for the selected engine.
+Confirm that it contains the expected Better Auth table creation statements for the selected engine, including the Stripe plugin's `auth_subscription` table and the `stripe_customer_id` column on `auth_user`.
 
 If generation fails, diagnose the cause before deleting anything. Check for:
 
@@ -284,7 +284,7 @@ Inspect and update:
 Confirm that runtime auth:
 
 - imports the generated `drizzle/auth-schema`;
-- passes the correct schema to the Drizzle adapter;
+- passes the correct schema to the Drizzle adapter, `auth_subscription` included;
 - uses the selected database helper/provider;
 - supports the selected PostgreSQL connection-variable mode when applicable;
 - contains no stale provider-specific configuration.
@@ -319,13 +319,26 @@ Then have them test:
 - one authenticated database-backed request;
 - requested OAuth provider, if configured.
 
+### 10. Configure Stripe billing when needed
+
+Billing uses the Better Auth Stripe plugin (`packages/data-ops/src/auth/setup.ts`). Plans live in `packages/data-ops/src/billing/plans.ts` and point to Stripe prices by lookup key. Follow `apps/website/public/docs/stripe.md`.
+
+Ask the user to, in a Stripe **test** environment:
+
+1. create a recurring price with the lookup key of each plan (`pro_monthly` by default);
+2. put `STRIPE_SECRET_KEY` (`sk_test_…`) and `STRIPE_WEBHOOK_SECRET` in the website's `.env`;
+3. run `stripe listen --forward-to localhost:3000/api/auth/stripe/webhook` and use the signing secret it prints;
+4. activate the Billing Portal.
+
+Never ask for or paste a live key during development. Then have them test one subscription with a Stripe test card: `/app/billing` → Checkout → `/app/billing/success` turns to "Paiement confirmé" only after the webhook arrives.
+
 ## Human gates
 
 Pause only when:
 
 1. the provider cannot be determined;
 2. a new PostgreSQL setup requires the user to choose URL, split credentials, or dual-mode support;
-3. the user must configure environment-variable values or an external provider setting;
+3. the user must configure environment-variable values or an external provider setting (database, Google OAuth, Stripe);
 4. generated SQL is ready for manual review and application.
 
 Do not pause between safe repository edits, dependency installation, builds, generation steps, or verification commands.

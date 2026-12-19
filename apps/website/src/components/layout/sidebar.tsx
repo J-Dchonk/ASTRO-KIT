@@ -1,7 +1,7 @@
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
-import { Home, Menu } from "lucide-react";
+import { CreditCard, Home, Menu } from "lucide-react";
 import { useState } from "react";
 
 interface NavigationItem {
@@ -16,6 +16,11 @@ const navigationItems: NavigationItem[] = [
     name: "Tableau de bord",
     icon: Home,
     href: "/app",
+  },
+  {
+    name: "Abonnement",
+    icon: CreditCard,
+    href: "/app/billing",
   },
 ];
 

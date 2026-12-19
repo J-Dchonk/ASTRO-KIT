@@ -18,6 +18,10 @@
     "./queries/*": {
       "default": "./dist/queries/*.js",
       "types": "./dist/queries/*.d.ts"
+    },
+    "./billing/*": {
+      "default": "./dist/billing/*.js",
+      "types": "./dist/billing/*.d.ts"
     }
   },
   "scripts": {
@@ -26,28 +30,30 @@
     "better-auth:generate": "auth generate --config ./config/auth.ts --output ./src/drizzle/auth-schema.ts --yes",
     "drizzle:generate": "drizzle-kit generate --config drizzle.config.ts",
     "drizzle:migrate": "drizzle-kit migrate --config drizzle.config.ts",
-    "drizzle:pull": "drizzle-kit pull --config drizzle.config.ts"
+    "drizzle:pull": "drizzle-kit pull --config drizzle.config.ts",
+    "test": "vitest run"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "packageManager": "pnpm@10.34.9",
   "dependencies": {
+    "@better-auth/stripe": "1.7.30",
     "@neondatabase/serverless": "^1.0.1",
-    "@planetscale/database": "^1.19.0",
-    "better-auth": "1.7.20",
-    "better-sqlite3": "^12.11.1",
+    "better-auth": "1.7.30",
+    "better-call": "1.4.5",
     "drizzle-orm": "0.45.4",
+    "stripe": "23.4.0",
     "zod": "4.6.7"
   },
   "devDependencies": {
     "@cloudflare/workers-types": "5.20261110.1",
-    "@types/better-sqlite3": "^7.6.13",
-    "auth": "1.7.20",
+    "@electric-sql/pglite": "0.6.3",
+    "auth": "1.7.30",
     "drizzle-kit": "0.31.11",
-    "mysql2": "^3.24.6",
     "postgres": "^3.4.7",
     "tsc-alias": "^1.8.16",
-    "typescript": "6.0.3"
+    "typescript": "6.0.3",
+    "vitest": "4.1.12"
   }
 }
