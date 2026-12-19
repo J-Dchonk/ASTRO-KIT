@@ -13,7 +13,7 @@
   },
   "dependencies": {
     "@astrojs/cloudflare": "15.0.0",
-    "@astrojs/react": "7.1.7",
+    "@astrojs/react": "7.1.10",
     "@radix-ui/react-avatar": "^1.1.10",
     "@radix-ui/react-collapsible": "^1.1.12",
     "@radix-ui/react-dialog": "^1.1.15",
@@ -22,7 +22,7 @@
     "@radix-ui/react-slot": "^1.2.3",
     "@repo/data-ops": "workspace:^",
     "@tailwindcss/vite": "4.3.5",
-    "astro": "7.4.10",
+    "astro": "7.5.2",
     "better-auth": "1.7.30",
     "class-variance-authority": "^0.7.1",
     "clsx": "^2.1.1",
