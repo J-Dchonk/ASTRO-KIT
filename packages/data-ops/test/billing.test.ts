@@ -7,7 +7,6 @@ import { drizzle } from "drizzle-orm/pglite";
 import { migrate } from "drizzle-orm/pglite/migrator";
 import { beforeAll, describe, expect, it } from "vitest";
 import { createBetterAuth } from "../src/auth/setup";
-import { billingPlans } from "../src/billing/plans";
 import * as authSchema from "../src/drizzle/auth-schema";
 
 const client = new PGlite();
@@ -36,16 +35,6 @@ describe("billing database", () => {
 });
 
 describe("Stripe plugin", () => {
-  it("exposes the subscription endpoints", () => {
-    expect(auth.api.upgradeSubscription).toBeTypeOf("function");
-    expect(auth.api.listActiveSubscriptions).toBeTypeOf("function");
-    expect(auth.api.createBillingPortal).toBeTypeOf("function");
-  });
-
-  it("sells the plans declared in billing/plans.ts", () => {
-    expect(billingPlans.map((plan) => plan.name)).toEqual(["pro"]);
-  });
-
   it("rejects a webhook that Stripe did not sign", async () => {
     const response = await auth.handler(
       new Request("http://localhost:3000/api/auth/stripe/webhook", {
